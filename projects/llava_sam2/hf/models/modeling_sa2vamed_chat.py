@@ -626,6 +626,43 @@ class Sa2VAMedChatModel(PreTrainedModel):
         self.seg_token_idx = tokenizer.convert_tokens_to_ids('[SEG]')
         return
 
+    def _process_point_prompts(self, point_prompts, ori_image_size, grounding_image_size=1024):
+        """
+        Process point prompts to match the grounding image resolution.
+        
+        Args:
+            point_prompts: List of dicts with 'frame_idx', 'point_coords', 'point_labels'
+            ori_image_size: Tuple (width, height) of original image
+            grounding_image_size: Target size for grounding image (default 1024)
+        
+        Returns:
+            Processed point_prompts with coordinates scaled to grounding_image_size
+        """
+        if point_prompts is None:
+            return None
+        
+        processed_prompts = []
+        ori_w, ori_h = ori_image_size
+        
+        # Calculate scaling factors
+        scale_x = grounding_image_size / ori_w
+        scale_y = grounding_image_size / ori_h
+        
+        for prompt in point_prompts:
+            processed_prompt = {
+                'frame_idx': prompt['frame_idx'],
+                'point_coords': prompt['point_coords'].clone(),
+                'point_labels': prompt['point_labels'].clone()
+            }
+            
+            # Scale coordinates to grounding image size
+            processed_prompt['point_coords'][:, 0] *= scale_x  # x coordinates
+            processed_prompt['point_coords'][:, 1] *= scale_y  # y coordinates
+            
+            processed_prompts.append(processed_prompt)
+        
+        return processed_prompts
+
     def predict_forward(
             self,
             image=None,
@@ -633,6 +670,7 @@ class Sa2VAMedChatModel(PreTrainedModel):
             text=None,
             past_text='',
             mask_prompts=None,
+            point_prompts=None,
             tokenizer=None,
     ):
         if not self.init_prediction_config:
@@ -814,11 +852,18 @@ class Sa2VAMedChatModel(PreTrainedModel):
         )
         all_seg_hidden_states = self.text_hidden_fcs(seg_hidden_states)
 
+        # Process point prompts if provided
+        processed_point_prompts = None
+        if point_prompts is not None:
+            processed_point_prompts = self._process_point_prompts(point_prompts, ori_image_size)
+        
         for seg_hidden_states in all_seg_hidden_states:
             seg_hidden_states = seg_hidden_states.unsqueeze(0)
             g_pixel_values = input_dict['g_pixel_values']
             sam_states = self.grounding_encoder.get_sam2_embeddings(g_pixel_values)
-            pred_masks = self.grounding_encoder.language_embd_inference(sam_states, [seg_hidden_states] * num_frames)
+            pred_masks = self.grounding_encoder.language_embd_inference(
+                sam_states, [seg_hidden_states] * num_frames, point_prompts=processed_point_prompts
+            )
             w, h = ori_image_size
             masks = F.interpolate(pred_masks, size=(h, w), mode='bilinear', align_corners=False)
             masks = masks[:, 0]

@@ -329,10 +329,24 @@ class SAM2(nn.Module):
         return mask_out
 
 
-    def language_embd_inference(self, inference_state, language_embd):
+    def language_embd_inference(self, inference_state, language_embd, point_prompts=None):
         num_frame = len(language_embd)
         num_obj = len(language_embd[0])
         mask_out = []
+        
+        # Process point prompts into a per-frame dictionary
+        point_inputs_dict = {}
+        if point_prompts is not None:
+            for prompt in point_prompts:
+                frame_idx = prompt['frame_idx']
+                # Convert point_coords to shape [B, P, 2] and point_labels to [B, P]
+                point_coords = prompt['point_coords'].unsqueeze(0)  # [1, P, 2]
+                point_labels = prompt['point_labels'].unsqueeze(0)  # [1, P]
+                point_inputs_dict[frame_idx] = {
+                    'point_coords': point_coords,
+                    'point_labels': point_labels
+                }
+        
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16):
             for frame_idx in range(num_frame):
                 frame_mask_out = []
@@ -345,6 +359,7 @@ class SAM2(nn.Module):
                         obj_idx + 100,
                         _language_embd,
                         inference=True,
+                        point_inputs=point_inputs_dict.get(frame_idx),
                     )
                     frame_mask_out.append(out_mask_logits)
                 frame_mask_out = torch.cat(frame_mask_out, dim=1)
@@ -3756,6 +3771,7 @@ class SAM2VideoPredictor(SAM2Base):
             obj_id,
             language_embd,
             inference=False,
+            point_inputs=None,
     ):
         obj_idx = _obj_id_to_idx(inference_state, obj_id)
 
@@ -3795,7 +3811,7 @@ class SAM2VideoPredictor(SAM2Base):
             frame_idx=frame_idx,
             batch_size=1,  # run on the slice of a single object
             is_init_cond_frame=is_init_cond_frame,
-            point_inputs=None,
+            point_inputs=point_inputs,
             mask_inputs=None,
             reverse=reverse,
             # Skip the memory encoder when adding clicks or mask. We execute the memory encoder
