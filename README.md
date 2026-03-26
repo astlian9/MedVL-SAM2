@@ -28,7 +28,7 @@ We provide the following models weights on huggingface:
 
 We provide a script that implements interactive chat using gradio, which requires installing `gradio`. You can try it to build a local chat interface quickly.
 ```shell
-PYTHONPATH=. python projects/sa2va/gradio/app.py ByteDance/Sa2VA-4B
+PYTHONPATH=. python projects/llava_sam2/gradio/app.py PATH/TO/Model
 ```
 
 
