@@ -1,6 +1,6 @@
 # MedVL-SAM2: A unified 3D medical vision-language model for multimodal reasoning and prompt-driven  segmentation
 
-[\[🏠 Sa2VA\]](https://github.com/astlian9/MedVL-SAM2)  [\[📜 arXiv\]](https://arxiv.org/abs/2601.09879) [\[🤗 HuggingFace\]](https://huggingface.co/collections/ByteDance/sa2va-model-zoo-677e3084d71b5f108d00e093) [\[Gradio Demo (Ours internal: Sa2VA-4B)\]](https://5512470799b6b35fbc.gradio.live/) [\[Gradio Demo (By HuggingFace Offical)\]](https://huggingface.co/spaces/fffiloni/Sa2VA-simple-demo) 
+[\[🏠 Sa2VA\]](https://github.com/astlian9/MedVL-SAM2)  [\[📜 arXiv\]](https://arxiv.org/abs/2601.09879) [\[🤗 HuggingFace\]](https://huggingface.co/collections/ByteDance/sa2va-model-zoo-677e3084d71b5f108d00e093) [\[Gradio Demo\]](https://5512470799b6b35fbc.gradio.live/) [\[Gradio Demo (By HuggingFace Offical)\]](https://huggingface.co/spaces/fffiloni/Sa2VA-simple-demo) 
 
 
 
