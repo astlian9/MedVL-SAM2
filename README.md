@@ -1,15 +1,15 @@
 # MedVL-SAM2: A unified 3D medical vision-language model for multimodal reasoning and prompt-driven  segmentation
 
-[\[🏠 Sa2VA\]](https://github.com/astlian9/MedVL-SAM2)  [\[📜 arXiv\]](https://arxiv.org/abs/2601.09879) [\[🤗 HuggingFace\]](https://huggingface.co/collections/ByteDance/sa2va-model-zoo-677e3084d71b5f108d00e093) [\[Gradio Demo\]](https://5512470799b6b35fbc.gradio.live/) [\[Gradio Demo (By HuggingFace Offical)\]](https://huggingface.co/spaces/fffiloni/Sa2VA-simple-demo) 
+[\[🏠 MedVL-SAM2\]](https://github.com/astlian9/MedVL-SAM2)  [\[📜 arXiv\]](https://arxiv.org/abs/2601.09879)
 
 
 
 ## Opensource progress
 
 - [x] Release Demo.
-- [x] Release evaluation code for each dataset. 
+- [✅] Release evaluation code for each dataset. 
 - [x] Release model weight.
-- [x] Release training code for InterVL-4b model.
+- [✅] Release training code for InterVL-4b model.
 - [x] Release inference and test code.
 
 
@@ -21,12 +21,13 @@ This repository contains the code for the paper "MedVL-SAM2: A unified 3D medica
 
 ## Model Zoo
 
-We provide the following models weights on huggingface:
+Model Weight will be released soon.
 
 
-## 🤗 Gradio Demos
+## Demos
 
 We provide a script that implements interactive chat using gradio, which requires installing `gradio`. You can try it to build a local chat interface quickly.
+Relace PATH/TO/Model to the actual model weight
 ```shell
 PYTHONPATH=. python projects/llava_sam2/gradio/app.py PATH/TO/Model
 ```
@@ -40,15 +41,44 @@ Use `uv` to manage dependencies. Run `uv sync` to install everything, choosing t
 - `uv sync --extra=latest` for newer models (latest Transformers).
 
 
-## 🚀 Quick Start
-
-
-
-
 ## Training
-
+To run the training, you can run the following command. You can adjust the batch size in the config file. Replace 8 with your GPU numbers
+At least 80 GB GPU memories are required to run the training.
+```shell
+bash tools/dist.sh train projects/llava_sam2/sa2va_4b_vlm_mixer_combined.py 8
+```
 
 ## Evaluation
+### Evaluation on Segmentation tasks
+The following commands were provided to evaluate the model on multi tasks. At least 20 GB GPU memories are required to runt the evaluation.
+Evaluation on Segmentation Task:
+Replace 8 with your GPU numbers, Replace CTOrg to other datasets you want to test, Replace point to other prompt or just disable it. Add --refer to enable referring segmentation.
+```shell
+bash projects/llava_sam2/evaluation/dist_test.sh\
+ M3d_eval.py\
+  work_dirs/sa2va_4b_mixer_interactive_seg/ 8\
+   --dataset CTOrg --prompt point --work_dir work_dirs/foobar_ctorg/
+```
+
+### Evaluation on Report generation tasks
+Replace 8 with your GPU numbers. Replace work_dirs/foobar_ctrate_cap with your path to save results
+```shell
+bash projects/llava_sam2/evaluation/dist_test.sh \
+  M3d_eval_cap_ctrate.py \
+  work_dirs/sa2va_4b_mixer_interactive_seg/ \
+  1 \
+  --work_dir work_dirs/foobar_ctrate_cap
+```
+
+### Evaluation on VQA tasks
+Replace 8 with your GPU numbers. Replace work_dirs/foobar_ctrate_vqa with your path to save results
+```shell
+bash projects/llava_sam2/evaluation/dist_test.sh \
+  M3d_eval_vqa_ctrate.py \
+  work_dirs/sa2va_4b_mixer_interactive_seg/ \
+  1 \
+  --work_dir work_dirs/foobar_ctrate_vqa
+```
 
 
 
