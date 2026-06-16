@@ -10,7 +10,6 @@
 - [✅] Release evaluation code for each dataset. 
 - [x] Release model weight.
 - [✅] Release training code for InterVL-4b model.
-- [x] Release inference and test code.
 
 
 ## Overview
